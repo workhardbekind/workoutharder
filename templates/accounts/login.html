@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sign In - Workout Harder{% endblock %}
+
+{% block content %}
+<div class="max-w-sm mx-auto py-12">
+    <div class="text-center mb-8">
+        <h1 class="text-2xl font-bold mb-2">Welcome back</h1>
+        <p class="text-warm-500 text-sm">Sign in to access your challenges and groups.</p>
+    </div>
+
+    <div class="bg-white rounded-xl p-6 border border-warm-200">
+        <a href="{% url 'accounts:pocketid_login' %}" class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+            </svg>
+            Sign in with PocketID
+        </a>
+
+        <div class="relative my-6">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-warm-200"></div></div>
+            <div class="relative flex justify-center"><span class="bg-white px-3 text-sm text-warm-400">then connect</span></div>
+        </div>
+
+        <div class="text-center">
+            <p class="text-sm text-warm-500 mb-3">After signing in, connect Strava to sync your workouts automatically.</p>
+            <div class="flex items-center justify-center gap-2 text-sm text-orange-600">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/>
+                </svg>
+                <span class="font-medium">Strava Integration</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual envs
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets and local config
+.env
+.env.local
+.env.*.local
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Persistent user data (mounted volumes)
+data/
+backups/
+
+# Logs
+*.log
+server.log
+
+# AI agent and IDE state
+.claude/
+.cursor/
+.cursorrules
+.continue/
+.aider*
+.roo*
+.codeium/
+.github-copilot-config
+CLAUDE.md
+AGENT.md
+AGENTS.md
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Coverage / test artifacts
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Node (if any frontend tooling added later)
+node_modules/
+npm-debug.log*
+yarn-debug.log*

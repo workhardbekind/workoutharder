@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load units %}
+{% block title %}Profile - Workout Harder{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto fade-in">
+    <div class="bg-white rounded-2xl border border-warm-200 overflow-hidden shadow-sm">
+        <div class="h-20 sm:h-24 bg-gradient-to-br from-brand-500 via-brand-600 to-pink-500"></div>
+        <div class="px-5 sm:px-8 pb-6 sm:pb-8 relative">
+            <div class="flex justify-center sm:justify-start -mt-12 sm:-mt-14 mb-4 relative z-10">
+                {% if profile.avatar_url %}
+                <img src="{{ profile.avatar_url }}" alt="" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-white object-cover shadow-lg">
+                {% else %}
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-white bg-gradient-to-br from-brand-100 to-pink-100 flex items-center justify-center shadow-lg">
+                    <span class="text-3xl sm:text-4xl font-bold text-brand-700">{{ user.first_name|first|default:user.username|first|upper }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="text-center sm:text-left mb-5">
+                <h1 class="text-xl sm:text-2xl font-bold leading-tight">{{ profile.name }}</h1>
+                <p class="text-sm text-warm-500 mt-1 break-all">{{ user.email }}</p>
+            </div>
+
+            {% if profile.bio %}
+            <p class="text-sm text-warm-600 leading-relaxed mb-5 pb-5 border-b border-warm-100 text-center sm:text-left">{{ profile.bio }}</p>
+            {% endif %}
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6">
+                <div class="bg-warm-50 rounded-xl p-3 sm:p-4 text-center">
+                    <p class="text-xl sm:text-2xl font-bold leading-none">{% distance_value profile.total_distance_km %}</p>
+                    <p class="text-[11px] sm:text-xs text-warm-500 mt-1.5 uppercase tracking-wider">{% distance_unit %} total</p>
+                </div>
+                <div class="bg-warm-50 rounded-xl p-3 sm:p-4 text-center">
+                    <p class="text-xl sm:text-2xl font-bold leading-none">{{ profile.total_duration_hours }}</p>
+                    <p class="text-[11px] sm:text-xs text-warm-500 mt-1.5 uppercase tracking-wider">hours</p>
+                </div>
+                <div class="bg-warm-50 rounded-xl p-3 sm:p-4 text-center">
+                    <p class="text-xl sm:text-2xl font-bold leading-none">{% elevation_value profile.total_elevation_m %}</p>
+                    <p class="text-[11px] sm:text-xs text-warm-500 mt-1.5 uppercase tracking-wider">{% elevation_unit %} elev</p>
+                </div>
+                <div class="bg-warm-50 rounded-xl p-3 sm:p-4 text-center">
+                    <p class="text-xl sm:text-2xl font-bold leading-none">{{ profile.total_activities }}</p>
+                    <p class="text-[11px] sm:text-xs text-warm-500 mt-1.5 uppercase tracking-wider">activities</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3">
+                <a href="{% url 'accounts:profile_edit' %}" class="px-4 py-2.5 text-sm font-medium text-warm-700 bg-warm-100 rounded-lg hover:bg-warm-200 transition-colors text-center">Edit Profile</a>
+
+                {% if profile.strava_connected %}
+                <div class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-medium">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Strava Connected
+                </div>
+                <form method="post" action="{% url 'accounts:strava_disconnect' %}" class="contents">
+                    {% csrf_token %}
+                    <button type="submit" class="px-4 py-2.5 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors" onclick="return confirm('Disconnect Strava?')">Disconnect</button>
+                </form>
+                {% else %}
+                <a href="{% url 'accounts:strava_connect' %}" class="flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-orange-700 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/>
+                    </svg>
+                    Connect Strava
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

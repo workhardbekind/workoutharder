@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Activities - Workout Harder{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <h1 class="text-2xl font-bold">Your Activities</h1>
+        {% if request.user.profile.strava_connected %}
+        <form method="post" action="{% url 'activities:sync' %}" hx-post="{% url 'activities:sync' %}" hx-target="#activity-list" hx-swap="innerHTML">
+            {% csrf_token %}
+            <button type="submit" class="px-4 py-2 text-sm font-medium text-orange-700 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/>
+                </svg>
+                Sync from Strava
+            </button>
+        </form>
+        {% else %}
+        <a href="{% url 'accounts:strava_connect' %}" class="px-4 py-2 text-sm font-medium text-orange-700 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/>
+            </svg>
+            Connect Strava
+        </a>
+        {% endif %}
+    </div>
+
+    <div id="activity-list">
+        {% include "activities/_activity_list.html" %}
+    </div>
+</div>
+{% endblock %}

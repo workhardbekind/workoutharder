@@ -1,0 +1,26 @@
+Hi {{ recipient_name|default:recipient.username }},
+
+Here's how {{ family.name }} did this week ({{ week_start|date:"M j" }} - {{ week_end|date:"M j" }}).
+
+YOUR WEEK
+{{ my_distance }} | {{ my_duration }} | {{ my_count }} activities | {{ my_elevation }} elev{% if my_rank %} | Rank #{{ my_rank }}{% endif %}
+
+{% if top_athlete %}ATHLETE OF THE WEEK
+{{ top_athlete.profile.name }} - {{ top_athlete_distance }}
+
+{% endif %}FAMILY LEADERBOARD
+{% for entry in leaderboard %}{{ forloop.counter }}. {{ entry.name }}{% if entry.is_recipient %} (you){% endif %} - {{ entry.distance }}
+{% empty %}No activity logged this week.
+{% endfor %}
+{% if challenge_progress %}YOUR ACTIVE CHALLENGES
+{% for c in challenge_progress %}- {{ c.title }}: {{ c.value }}, Rank #{{ c.rank }}, {{ c.days_left }} days left
+  {{ c.url }}
+{% endfor %}
+{% endif %}FAMILY TOTALS THIS WEEK
+{{ family_total_distance }} covered | {{ family_total_duration }} active | {{ family_total_count }} activities
+
+View the full dashboard: {{ family_url }}
+
+---
+Workout Harder, Be Kinder.
+Manage email preferences: {{ profile_url }}

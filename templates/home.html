@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Workout Harder - Family Fitness Challenges{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="text-center py-16 sm:py-24">
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6">
+            Push each other<br><span class="gradient-text">to be better.</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-warm-500 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Create workout challenges, compete with your family, and track progress together.
+            Connect with Strava to sync your activities automatically.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{% url 'accounts:login' %}" class="px-8 py-3.5 text-base font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition-colors shadow-lg shadow-brand-200">
+                Get Started
+            </a>
+        </div>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-8 pb-16">
+        <div class="text-center">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-brand-100 flex items-center justify-center">
+                <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Create Challenges</h3>
+            <p class="text-sm text-warm-500 leading-relaxed">Set distance, duration, or elevation goals. Pick activity types and timeframes that work for your group.</p>
+        </div>
+        <div class="text-center">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-emerald-100 flex items-center justify-center">
+                <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Family Groups</h3>
+            <p class="text-sm text-warm-500 leading-relaxed">Create a shared space for your family. See everyone's activity, leaderboards, and celebrate milestones.</p>
+        </div>
+        <div class="text-center">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-xl bg-orange-100 flex items-center justify-center">
+                <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Live Leaderboards</h3>
+            <p class="text-sm text-warm-500 leading-relaxed">Strava activities sync automatically. Watch the rankings update in real time as your family works out.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

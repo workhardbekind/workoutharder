@@ -1,0 +1,64 @@
+{% load humanize %}
+{% load units %}
+
+{% if activities %}
+<div class="space-y-3">
+    {% for act in activities %}
+    <div class="bg-white rounded-xl p-4 border border-warm-200 card-hover">
+        <div class="flex items-start justify-between mb-2">
+            <div>
+                <h3 class="font-medium text-sm">{{ act.name }}</h3>
+                <p class="text-xs text-warm-500 mt-0.5">{{ act.started_at|date:"M j, Y" }} at {{ act.started_at|date:"g:i A" }}</p>
+            </div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-warm-100 text-warm-600 shrink-0 ml-3">{{ act.get_activity_type_display }}</span>
+        </div>
+        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            {% if act.distance_km > 0 %}
+            <div>
+                <span class="text-warm-400 text-xs">Distance</span>
+                <p class="font-semibold">{% distance act.distance_km %}</p>
+            </div>
+            {% endif %}
+            <div>
+                <span class="text-warm-400 text-xs">Duration</span>
+                <p class="font-semibold">{{ act.duration_display }}</p>
+            </div>
+            {% if act.distance_km > 0 %}
+            <div>
+                <span class="text-warm-400 text-xs">Pace</span>
+                <p class="font-semibold">{% pace act.distance_km act.duration_seconds %}</p>
+            </div>
+            {% endif %}
+            {% if act.elevation_m > 0 %}
+            <div>
+                <span class="text-warm-400 text-xs">Elevation</span>
+                <p class="font-semibold">{% elevation act.elevation_m %}</p>
+            </div>
+            {% endif %}
+            {% if act.calories > 0 %}
+            <div>
+                <span class="text-warm-400 text-xs">Calories</span>
+                <p class="font-semibold">{{ act.calories }}</p>
+            </div>
+            {% endif %}
+            {% if act.average_heartrate %}
+            <div>
+                <span class="text-warm-400 text-xs">Avg HR</span>
+                <p class="font-semibold">{{ act.average_heartrate|floatformat:0 }} bpm</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-16">
+    <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-orange-100 flex items-center justify-center">
+        <svg class="w-7 h-7 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+        </svg>
+    </div>
+    <h2 class="text-lg font-semibold mb-2">No activities yet</h2>
+    <p class="text-warm-500 text-sm">Connect Strava to automatically sync your workouts.</p>
+</div>
+{% endif %}

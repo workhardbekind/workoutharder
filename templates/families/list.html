@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Family Groups - Workout Harder{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <h1 class="text-2xl font-bold">Family Groups</h1>
+        <div class="flex gap-3">
+            <a href="{% url 'families:create' %}" class="px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">New Group</a>
+            <a href="{% url 'families:join' %}" class="px-4 py-2 text-sm font-medium text-brand-700 bg-brand-50 rounded-lg hover:bg-brand-100 transition-colors">Join with Code</a>
+        </div>
+    </div>
+
+    {% if families %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for family in families %}
+        <a href="{% url 'families:detail' family.pk %}" class="bg-white rounded-xl p-5 border border-warm-200 card-hover block">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold">{{ family.name }}</h3>
+                    <p class="text-sm text-warm-500">{{ family.member_count }} member{{ family.member_count|pluralize }}</p>
+                </div>
+            </div>
+            {% if family.description %}
+            <p class="text-sm text-warm-500 line-clamp-2">{{ family.description }}</p>
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-16">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-100 flex items-center justify-center">
+            <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+        </div>
+        <h2 class="text-lg font-semibold mb-2">No groups yet</h2>
+        <p class="text-warm-500 text-sm mb-6">Create a family group or join one with an invite code.</p>
+        <div class="flex gap-3 justify-center">
+            <a href="{% url 'families:create' %}" class="px-5 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">Create Group</a>
+            <a href="{% url 'families:join' %}" class="px-5 py-2 text-sm font-medium text-brand-700 bg-brand-50 rounded-lg hover:bg-brand-100 transition-colors">Join with Code</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

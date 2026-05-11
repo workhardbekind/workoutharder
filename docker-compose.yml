@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    container_name: workoutharder
+    ports:
+      - "4598:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./media:/app/media
+      - ./backups:/app/backups
+    restart: unless-stopped
+    command: >
+      sh -c "python backup_db.py &&
+             python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn workoutharder.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120 --access-logfile - --error-logfile -"
+
+  scheduler:
+    build: .
+    container_name: workoutharder-scheduler
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./media:/app/media
+      - ./backups:/app/backups
+    restart: unless-stopped
+    depends_on:
+      - web
+    command: python scheduler.py
