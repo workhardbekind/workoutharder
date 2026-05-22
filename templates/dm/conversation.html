@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ other.profile.name }} - Messages{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto fade-in">
+    <a href="{% url 'dm:inbox' %}" class="text-sm text-warm-500 hover:text-warm-700 mb-3 inline-block">&larr; All messages</a>
+
+    <div class="bg-white rounded-xl border border-warm-200 overflow-hidden">
+        <a href="{% url 'accounts:user_profile' other.username %}" class="flex items-center gap-3 px-4 sm:px-5 py-3 border-b border-warm-100 hover:bg-warm-50 transition-colors">
+            {% if other.profile.avatar_url %}
+            <img src="{{ other.profile.avatar_url }}" alt="" class="w-10 h-10 rounded-full object-cover">
+            {% else %}
+            <div class="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center">
+                <span class="text-sm font-semibold text-brand-700">{{ other.first_name|first|default:other.username|first|upper }}</span>
+            </div>
+            {% endif %}
+            <div class="min-w-0 flex-1">
+                <p class="font-semibold text-sm">{{ other.profile.name }}</p>
+                <p class="text-xs text-warm-500">View profile</p>
+            </div>
+            <svg class="w-4 h-4 text-warm-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </a>
+
+        <div id="dm-scroll" class="max-h-[60vh] overflow-y-auto px-4 sm:px-5 py-5"
+             hx-get="{% url 'dm:poll' other.username %}"
+             hx-trigger="every 10s"
+             hx-target="#dm-list"
+             hx-swap="outerHTML">
+            {% include "dm/_messages.html" %}
+        </div>
+
+        <form hx-post="{% url 'dm:conversation' other.username %}"
+              hx-target="#dm-list"
+              hx-swap="outerHTML"
+              hx-on::after-request="if(event.detail.successful){this.querySelector('textarea').value='';scrollDmToBottom();}"
+              class="border-t border-warm-100 px-3 sm:px-4 py-3 flex items-end gap-2">
+            {% csrf_token %}
+            <textarea name="content" rows="1" maxlength="2000" required
+                      placeholder="Message {{ other.profile.name }}..."
+                      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight, 120)+'px'"
+                      class="flex-1 resize-none px-3 py-2 rounded-lg border border-warm-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 leading-snug max-h-[120px]"></textarea>
+            <button type="submit" class="shrink-0 px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">Send</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function scrollDmToBottom() {
+    const c = document.getElementById('dm-scroll');
+    if (c) c.scrollTop = c.scrollHeight;
+}
+document.addEventListener('DOMContentLoaded', scrollDmToBottom);
+document.body.addEventListener('htmx:afterSwap', (e) => {
+    if (e.target.id === 'dm-list' || e.target.closest('#dm-scroll')) {
+        scrollDmToBottom();
+    }
+});
+</script>
+{% endblock %}

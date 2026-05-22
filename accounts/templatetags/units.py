@@ -82,6 +82,8 @@ def challenge_value(context, value, metric, decimals=1):
         return f"{value:.0f}"
     if metric == "duration":
         return f"{value:.{decimals}f}"
+    if metric == "points":
+        return f"{value:,.0f}"
     return f"{value:.0f}"
 
 
@@ -94,6 +96,7 @@ def challenge_unit(context, metric):
         "elevation": "ft" if is_imp else "m",
         "activities": "",
         "calories": "cal",
+        "points": "pts",
     }.get(metric, "")
 
 
@@ -106,4 +109,5 @@ def challenge_metric_label(context, metric):
         "elevation": "Total Elevation (ft)" if is_imp else "Total Elevation (m)",
         "activities": "Number of Activities",
         "calories": "Total Calories",
+        "points": "Total Points (all activities)",
     }.get(metric, metric)

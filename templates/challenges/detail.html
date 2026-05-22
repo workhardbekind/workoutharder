@@ -27,7 +27,10 @@
                     <p class="text-sm text-warm-500 max-w-xl">{{ challenge.description }}</p>
                     {% endif %}
                 </div>
-                <div class="flex gap-2 shrink-0">
+                <div class="flex gap-2 shrink-0 flex-wrap">
+                    {% if challenge.created_by_id == request.user.id or request.user.is_staff %}
+                    <a href="{% url 'challenges:edit' challenge.pk %}" class="px-3 py-2 text-sm font-medium text-warm-600 bg-warm-100 rounded-lg hover:bg-warm-200 transition-colors">Edit</a>
+                    {% endif %}
                     {% if is_participant %}
                     <form method="post" action="{% url 'challenges:refresh' challenge.pk %}">
                         {% csrf_token %}
@@ -125,7 +128,11 @@
                                 {% endif %}
                             </td>
                             <td class="px-2 sm:px-4 py-3">
+                                {% if entry.user == request.user %}
                                 <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                                {% else %}
+                                <a href="{% url 'accounts:user_profile' entry.user.username %}" class="flex items-center gap-2 sm:gap-3 min-w-0 hover:opacity-80 transition-opacity">
+                                {% endif %}
                                     {% if entry.user.profile.avatar_url %}
                                     <img src="{{ entry.user.profile.avatar_url }}" alt="" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover shrink-0">
                                     {% else %}
@@ -133,8 +140,8 @@
                                         <span class="text-xs font-semibold text-brand-700">{{ entry.user.first_name|first|default:entry.user.username|first|upper }}</span>
                                     </div>
                                     {% endif %}
-                                    <span class="font-medium text-sm truncate">{{ entry.user.profile.name }}</span>
-                                </div>
+                                    <span class="font-medium text-sm truncate {% if entry.user != request.user %}hover:text-brand-700 transition-colors{% endif %}">{{ entry.user.profile.name }}</span>
+                                {% if entry.user == request.user %}</div>{% else %}</a>{% endif %}
                             </td>
                             <td class="px-2 sm:px-4 py-3 text-right whitespace-nowrap">
                                 <span class="text-sm font-semibold">{% challenge_value entry.current_value challenge.metric %}</span>
@@ -170,7 +177,7 @@
                         <p class="text-sm font-medium">{{ act.name }}</p>
                         <span class="text-xs text-warm-400 shrink-0 ml-2">{{ act.started_at|timesince }} ago</span>
                     </div>
-                    <p class="text-xs text-warm-500 mb-2">{{ act.user.profile.name }}</p>
+                    <p class="text-xs text-warm-500 mb-2">{% if act.user == request.user %}{{ act.user.profile.name }}{% else %}<a href="{% url 'accounts:user_profile' act.user.username %}" class="hover:text-brand-700 transition-colors">{{ act.user.profile.name }}</a>{% endif %}</p>
                     <div class="flex gap-4 text-xs text-warm-500">
                         {% if act.distance_km > 0 %}
                         <span>{% distance act.distance_km %}</span>
@@ -189,5 +196,49 @@
             </div>
         </div>
     </div>
+
+    <section class="mt-10">
+        <div class="flex items-baseline justify-between mb-4">
+            <h2 class="text-lg font-semibold">Discussion</h2>
+            <span class="text-xs text-warm-400">{{ chat_messages|length }} message{{ chat_messages|length|pluralize }}</span>
+        </div>
+        <div class="bg-white rounded-xl border border-warm-200">
+            <div id="chat-container" class="max-h-[420px] overflow-y-auto px-4 sm:px-5 py-5"
+                 {% if is_participant %}hx-get="{% url 'challenges:chat_poll' challenge.pk %}" hx-trigger="every 15s" hx-target="#chat-list" hx-swap="outerHTML"{% endif %}>
+                {% include "challenges/_chat.html" %}
+            </div>
+            {% if is_participant %}
+            <form hx-post="{% url 'challenges:post_message' challenge.pk %}"
+                  hx-target="#chat-list"
+                  hx-swap="outerHTML"
+                  hx-on::after-request="if(event.detail.successful){this.querySelector('textarea').value='';scrollChatToBottom();}"
+                  class="border-t border-warm-100 px-3 sm:px-4 py-3 flex items-end gap-2">
+                {% csrf_token %}
+                <textarea name="content" rows="1" maxlength="2000" required
+                          placeholder="Say something..."
+                          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight, 120)+'px'"
+                          class="flex-1 resize-none px-3 py-2 rounded-lg border border-warm-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 leading-snug max-h-[120px]"></textarea>
+                <button type="submit" class="shrink-0 px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">Send</button>
+            </form>
+            {% else %}
+            <div class="border-t border-warm-100 px-4 py-3 text-center text-sm text-warm-500">
+                Join the challenge to join the chat.
+            </div>
+            {% endif %}
+        </div>
+    </section>
 </div>
+
+<script>
+function scrollChatToBottom() {
+    const c = document.getElementById('chat-container');
+    if (c) c.scrollTop = c.scrollHeight;
+}
+document.addEventListener('DOMContentLoaded', scrollChatToBottom);
+document.body.addEventListener('htmx:afterSwap', (e) => {
+    if (e.target.id === 'chat-list' || e.target.closest('#chat-container')) {
+        scrollChatToBottom();
+    }
+});
+</script>
 {% endblock %}

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Challenge, ChallengeParticipant
+from .models import Challenge, ChallengeMessage, ChallengeParticipant
 
 
 class ChallengeParticipantInline(admin.TabularInline):
@@ -15,3 +15,15 @@ class ChallengeAdmin(admin.ModelAdmin):
     search_fields = ["title"]
     readonly_fields = ["invite_code", "created_at"]
     inlines = [ChallengeParticipantInline]
+
+
+@admin.register(ChallengeMessage)
+class ChallengeMessageAdmin(admin.ModelAdmin):
+    list_display = ["challenge", "user", "content_preview", "created_at"]
+    list_filter = ["created_at"]
+    search_fields = ["content", "user__username", "challenge__title"]
+    readonly_fields = ["created_at"]
+
+    def content_preview(self, obj):
+        return obj.content[:80]
+    content_preview.short_description = "Content"

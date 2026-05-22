@@ -2,34 +2,58 @@
 {% block title %}Sign In - Workout Harder{% endblock %}
 
 {% block content %}
-<div class="max-w-sm mx-auto py-12">
-    <div class="text-center mb-8">
+<div class="max-w-sm mx-auto py-10 sm:py-12">
+    <div class="text-center mb-7">
         <h1 class="text-2xl font-bold mb-2">Welcome back</h1>
         <p class="text-warm-500 text-sm">Sign in to access your challenges and groups.</p>
     </div>
 
     <div class="bg-white rounded-xl p-6 border border-warm-200">
-        <a href="{% url 'accounts:pocketid_login' %}" class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg bg-brand-600 text-white font-medium hover:bg-brand-700 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+        <form method="post" class="space-y-3">
+            {% csrf_token %}
+            {% if login_form.non_field_errors %}
+            <div class="px-3 py-2 rounded-lg bg-red-50 border border-red-100 text-sm text-red-700">
+                {{ login_form.non_field_errors.0 }}
+            </div>
+            {% endif %}
+            <div>
+                <label for="id_email" class="block text-xs font-medium text-warm-600 mb-1">Email</label>
+                <input id="id_email" type="email" name="email" autocomplete="email" required value="{{ login_form.email.value|default:'' }}"
+                       class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                       placeholder="you@example.com">
+            </div>
+            <div>
+                <label for="id_password" class="block text-xs font-medium text-warm-600 mb-1">Password</label>
+                <input id="id_password" type="password" name="password" autocomplete="current-password" required
+                       class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+            </div>
+            <button type="submit" class="w-full px-4 py-2.5 rounded-lg bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 transition-colors">
+                Sign In
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-warm-500 mt-4">
+            New here?
+            <a href="{% url 'accounts:register' %}" class="font-medium text-brand-700 hover:text-brand-800">Create an account</a>
+        </p>
+
+        {% if pocketid_enabled %}
+        <div class="relative my-5">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-warm-200"></div></div>
+            <div class="relative flex justify-center"><span class="bg-white px-3 text-xs uppercase tracking-wider text-warm-400">or</span></div>
+        </div>
+
+        <a href="{% url 'accounts:pocketid_login' %}" class="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-warm-100 text-warm-800 text-sm font-medium hover:bg-warm-200 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
             </svg>
             Sign in with PocketID
         </a>
-
-        <div class="relative my-6">
-            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-warm-200"></div></div>
-            <div class="relative flex justify-center"><span class="bg-white px-3 text-sm text-warm-400">then connect</span></div>
-        </div>
-
-        <div class="text-center">
-            <p class="text-sm text-warm-500 mb-3">After signing in, connect Strava to sync your workouts automatically.</p>
-            <div class="flex items-center justify-center gap-2 text-sm text-orange-600">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/>
-                </svg>
-                <span class="font-medium">Strava Integration</span>
-            </div>
-        </div>
+        {% endif %}
     </div>
+
+    <p class="text-center text-xs text-warm-400 mt-6">
+        After signing in, connect Strava on your profile to sync workouts automatically.
+    </p>
 </div>
 {% endblock %}

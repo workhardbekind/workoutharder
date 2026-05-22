@@ -29,11 +29,27 @@ class UserProfile(models.Model):
 
     email_weekly_digest = models.BooleanField(default=True)
 
+    api_token = models.CharField(max_length=64, blank=True, db_index=True)
+
+    def ensure_api_token(self):
+        if not self.api_token:
+            import secrets
+            self.api_token = "whk_" + secrets.token_urlsafe(36)
+            self.save(update_fields=["api_token"])
+        return self.api_token
+
+    def rotate_api_token(self):
+        import secrets
+        self.api_token = "whk_" + secrets.token_urlsafe(36)
+        self.save(update_fields=["api_token"])
+        return self.api_token
+
     # Stats cache
     total_distance_km = models.FloatField(default=0)
     total_duration_seconds = models.IntegerField(default=0)
     total_elevation_m = models.FloatField(default=0)
     total_activities = models.IntegerField(default=0)
+    total_points = models.IntegerField(default=0)
     longest_streak_days = models.IntegerField(default=0)
     current_streak_days = models.IntegerField(default=0)
 
@@ -86,17 +102,60 @@ class UserProfile(models.Model):
     def recalculate_stats(self):
         from activities.models import Activity
         from django.db.models import Sum, Count
+        from datetime import timedelta
+        from django.utils import timezone
+
         agg = Activity.objects.filter(user=self.user).aggregate(
             total_dist=Sum("distance_km"),
             total_dur=Sum("duration_seconds"),
             total_elev=Sum("elevation_m"),
+            total_pts=Sum("points"),
             count=Count("id"),
         )
         self.total_distance_km = agg["total_dist"] or 0
         self.total_duration_seconds = agg["total_dur"] or 0
         self.total_elevation_m = agg["total_elev"] or 0
+        self.total_points = agg["total_pts"] or 0
         self.total_activities = agg["count"] or 0
+
+        # Compute streaks from distinct active days
+        active_days = sorted(set(
+            Activity.objects.filter(user=self.user)
+            .values_list("started_at__date", flat=True)
+        ))
+        longest = 0
+        current = 0
+        if active_days:
+            run = 1
+            longest = 1
+            for i in range(1, len(active_days)):
+                if (active_days[i] - active_days[i - 1]).days == 1:
+                    run += 1
+                    longest = max(longest, run)
+                else:
+                    run = 1
+            today = timezone.now().date()
+            last = active_days[-1]
+            if last == today or last == today - timedelta(days=1):
+                # walk backward from last to count current streak
+                current = 1
+                for i in range(len(active_days) - 1, 0, -1):
+                    if (active_days[i] - active_days[i - 1]).days == 1:
+                        current += 1
+                    else:
+                        break
+        self.longest_streak_days = longest
+        self.current_streak_days = current
+
         self.save(update_fields=[
             "total_distance_km", "total_duration_seconds",
-            "total_elevation_m", "total_activities"
+            "total_elevation_m", "total_points", "total_activities",
+            "longest_streak_days", "current_streak_days",
         ])
+
+        # Award any newly-earned trophies (non-fatal if it fails)
+        try:
+            from trophies.rules import check_and_award
+            return check_and_award(self.user)
+        except Exception:
+            return []

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Page not found - Workout Harder{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto text-center py-12 sm:py-20 fade-in">
+    <div class="relative inline-block mb-6">
+        <span class="text-[120px] sm:text-[160px] font-black leading-none tracking-tight bg-gradient-to-br from-brand-500 via-brand-600 to-pink-500 bg-clip-text text-transparent select-none">404</span>
+        <div class="absolute -top-3 -right-6 sm:-right-8 transform rotate-12">
+            <div class="bg-white rounded-2xl shadow-lg border border-warm-200 px-3 py-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <span class="text-xs font-semibold text-warm-700">DNF</span>
+            </div>
+        </div>
+    </div>
+
+    <h1 class="text-2xl sm:text-3xl font-bold mb-3">This route isn't on the map.</h1>
+    <p class="text-warm-500 leading-relaxed mb-8 max-w-md mx-auto">
+        The page you were chasing took a wrong turn. Catch your breath and head back to one of your challenges.
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="/" class="px-5 py-2.5 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">Back to Dashboard</a>
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'challenges:list' %}" class="px-5 py-2.5 text-sm font-medium text-warm-700 bg-warm-100 rounded-lg hover:bg-warm-200 transition-colors">View Challenges</a>
+        <a href="{% url 'families:list' %}" class="px-5 py-2.5 text-sm font-medium text-warm-700 bg-warm-100 rounded-lg hover:bg-warm-200 transition-colors">Family Groups</a>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="px-5 py-2.5 text-sm font-medium text-warm-700 bg-warm-100 rounded-lg hover:bg-warm-200 transition-colors">Sign In</a>
+        {% endif %}
+    </div>
+
+    <p class="mt-12 text-xs text-warm-400 font-mono break-all">{{ request.path }}</p>
+</div>
+{% endblock %}

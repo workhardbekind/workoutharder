@@ -2,7 +2,7 @@
 
 A self-hosted family fitness challenge app. Create challenges, compete on shared leaderboards, and track each other's progress. Activities sync automatically from Strava.
 
-> Workout Harder, Be Kinder.
+> Workout Harder. Be Kinder.
 
 ## Features
 

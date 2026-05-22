@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load units %}
+{% load trophy_tags %}
 {% block title %}Profile - Workout Harder{% endblock %}
 
 {% block content %}
@@ -47,6 +48,7 @@
 
             <div class="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3">
                 <a href="{% url 'accounts:profile_edit' %}" class="px-4 py-2.5 text-sm font-medium text-warm-700 bg-warm-100 rounded-lg hover:bg-warm-200 transition-colors text-center">Edit Profile</a>
+                <a href="{% url 'accounts:integrations' %}" class="px-4 py-2.5 text-sm font-medium text-warm-700 bg-warm-100 rounded-lg hover:bg-warm-200 transition-colors text-center">Integrations</a>
 
                 {% if profile.strava_connected %}
                 <div class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-medium">
@@ -69,6 +71,10 @@
                 {% endif %}
             </div>
         </div>
+    </div>
+
+    <div class="mt-6">
+        {% trophy_showcase user %}
     </div>
 </div>
 {% endblock %}

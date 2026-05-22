@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load units %}
+{% block title %}Edit {{ challenge.title }} - Workout Harder{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto fade-in">
+    <a href="{% url 'challenges:detail' challenge.pk %}" class="text-sm text-warm-500 hover:text-warm-700">&larr; Back to challenge</a>
+    <h1 class="text-2xl font-bold mt-2 mb-1">Edit Challenge</h1>
+    <p class="text-sm text-warm-500 mb-4">Every field is editable. Changing the metric, activity type, or date range will recalculate everyone's progress from scratch.</p>
+
+    <div class="mb-5 px-3 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+        <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5 19h14a2 2 0 001.84-2.75L13.74 4a2 2 0 00-3.5 0l-7.1 12.25A2 2 0 005 19z"/></svg>
+        <div>
+            <strong class="font-semibold">Heads up:</strong> The leaderboard re-runs against everyone's activity history after you save. Participants' ranks may change.
+        </div>
+    </div>
+
+    <form method="post" class="bg-white rounded-xl p-6 border border-warm-200 space-y-5">
+        {% csrf_token %}
+        <div>
+            <label for="title" class="block text-sm font-medium text-warm-700 mb-1.5">Challenge Name</label>
+            <input type="text" name="title" id="title" required value="{{ challenge.title }}"
+                   class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+        </div>
+        <div>
+            <label for="description" class="block text-sm font-medium text-warm-700 mb-1.5">Description <span class="text-warm-400 font-normal">(optional)</span></label>
+            <textarea name="description" id="description" rows="2"
+                      class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 resize-none">{{ challenge.description }}</textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label for="metric" class="block text-sm font-medium text-warm-700 mb-1.5">Metric</label>
+                <select name="metric" id="metric"
+                        class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white">
+                    <option value="points" {% if challenge.metric == "points" %}selected{% endif %}>{% challenge_metric_label "points" %}</option>
+                    <option value="distance" {% if challenge.metric == "distance" %}selected{% endif %}>{% challenge_metric_label "distance" %}</option>
+                    <option value="duration" {% if challenge.metric == "duration" %}selected{% endif %}>{% challenge_metric_label "duration" %}</option>
+                    <option value="elevation" {% if challenge.metric == "elevation" %}selected{% endif %}>{% challenge_metric_label "elevation" %}</option>
+                    <option value="activities" {% if challenge.metric == "activities" %}selected{% endif %}>{% challenge_metric_label "activities" %}</option>
+                    <option value="calories" {% if challenge.metric == "calories" %}selected{% endif %}>{% challenge_metric_label "calories" %}</option>
+                </select>
+            </div>
+            <div>
+                <label for="activity_type" class="block text-sm font-medium text-warm-700 mb-1.5">Activity Type</label>
+                <select name="activity_type" id="activity_type"
+                        class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white">
+                    <option value="all" {% if challenge.activity_type == "all" %}selected{% endif %}>All Activities</option>
+                    <option value="Run" {% if challenge.activity_type == "Run" %}selected{% endif %}>Running</option>
+                    <option value="Ride" {% if challenge.activity_type == "Ride" %}selected{% endif %}>Cycling</option>
+                    <option value="Swim" {% if challenge.activity_type == "Swim" %}selected{% endif %}>Swimming</option>
+                    <option value="Walk" {% if challenge.activity_type == "Walk" %}selected{% endif %}>Walking</option>
+                    <option value="Hike" {% if challenge.activity_type == "Hike" %}selected{% endif %}>Hiking</option>
+                    <option value="AlpineSki" {% if challenge.activity_type == "AlpineSki" %}selected{% endif %}>Alpine Ski</option>
+                    <option value="Snowboard" {% if challenge.activity_type == "Snowboard" %}selected{% endif %}>Snowboard</option>
+                    <option value="WeightTraining" {% if challenge.activity_type == "WeightTraining" %}selected{% endif %}>Weight Training</option>
+                    <option value="Yoga" {% if challenge.activity_type == "Yoga" %}selected{% endif %}>Yoga</option>
+                    <option value="Workout" {% if challenge.activity_type == "Workout" %}selected{% endif %}>Any Workout</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label for="start_date" class="block text-sm font-medium text-warm-700 mb-1.5">Start Date</label>
+                <input type="date" name="start_date" id="start_date" value="{{ challenge.start_date|date:'Y-m-d' }}" required
+                       class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+            </div>
+            <div>
+                <label for="end_date" class="block text-sm font-medium text-warm-700 mb-1.5">End Date</label>
+                <input type="date" name="end_date" id="end_date" value="{{ challenge.end_date|date:'Y-m-d' }}" required
+                       class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+            </div>
+        </div>
+
+        <div>
+            <label for="goal_value" class="block text-sm font-medium text-warm-700 mb-1.5">
+                Goal Target <span class="text-warm-400 font-normal">(optional)</span>
+                <span class="text-warm-400 font-normal text-xs">&middot; in {% challenge_unit challenge.metric %}</span>
+            </label>
+            <input type="number" name="goal_value" id="goal_value" step="0.1" min="0" value="{{ displayed_goal }}" placeholder="Leave blank to remove goal"
+                   class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+            <p class="text-xs text-warm-400 mt-1">Set the target every participant is chasing. Progress bars update immediately.</p>
+        </div>
+
+        <div class="pt-2 border-t border-warm-100 text-xs text-warm-400 space-y-1">
+            <p>Created by <span class="font-medium text-warm-600">{{ challenge.created_by.profile.name|default:challenge.created_by.username }}</span> &middot; {{ challenge.created_at|date:"M j, Y" }}</p>
+            <p>{{ challenge.participant_count }} participant{{ challenge.participant_count|pluralize }}</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <input type="checkbox" name="is_public" id="is_public" {% if challenge.is_public %}checked{% endif %}
+                   class="w-4 h-4 rounded border-warm-300 text-brand-600 focus:ring-brand-500">
+            <label for="is_public" class="text-sm text-warm-700">Make this challenge public</label>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">Save Changes</button>
+            <a href="{% url 'challenges:detail' challenge.pk %}" class="px-5 py-2.5 text-sm font-medium text-warm-600 bg-warm-100 rounded-lg hover:bg-warm-200 transition-colors">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -22,5 +22,5 @@ YOUR WEEK
 View the full dashboard: {{ family_url }}
 
 ---
-Workout Harder, Be Kinder.
+Workout Harder. Be Kinder.
 Manage email preferences: {{ profile_url }}

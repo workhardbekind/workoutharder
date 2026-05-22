@@ -1,0 +1,17 @@
+<div class="flex flex-col items-center gap-2 group" {% if not earned %}title="{{ trophy.description }} — locked"{% else %}title="{{ trophy.description }}{% if earned_at %} (earned {{ earned_at|date:'M j, Y' }}){% endif %}"{% endif %}>
+    <div class="{{ box_class }} rounded-2xl flex items-center justify-center relative transition-transform group-hover:-translate-y-0.5"
+         style="{% if earned %}background:{{ tier.bg }};box-shadow:0 0 0 3px {{ tier.ring }}33, 0 4px 12px {{ tier.ring }}22;{% else %}background:#f5f5f4;box-shadow:0 0 0 3px #e7e5e433;{% endif %}">
+        <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="{% if earned %}{{ tier.color }}{% else %}#a8a29e{% endif %}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            {{ svg_inner }}
+        </svg>
+        {% if not earned %}
+        <div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-warm-300 flex items-center justify-center border-2 border-white">
+            <svg class="w-2.5 h-2.5 text-warm-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0 1 10 0v2h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h1zm8 0V7a3 3 0 1 0-6 0v2h6z" clip-rule="evenodd"/></svg>
+        </div>
+        {% endif %}
+    </div>
+    <div class="text-center">
+        <p class="text-xs font-semibold {% if earned %}text-warm-900{% else %}text-warm-400{% endif %} leading-tight">{{ trophy.name }}</p>
+        <p class="text-[10px] {% if earned %}text-warm-500{% else %}text-warm-400{% endif %} uppercase tracking-wider mt-0.5">{{ tier.label }}</p>
+    </div>
+</div>

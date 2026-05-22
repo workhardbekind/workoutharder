@@ -1,7 +1,14 @@
 {% extends "base.html" %}
 {% load humanize %}
 {% load units %}
+{% load trophy_tags %}
 {% block title %}Dashboard - Workout Harder{% endblock %}
+
+{% block extra_head %}
+{% if personal_chart.has_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+{% endif %}
+{% endblock %}
 
 {% block content %}
 <div class="fade-in">
@@ -20,8 +27,35 @@
         </div>
     </div>
 
+    {% if recent_trophies %}
+    <div class="mb-6 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 px-4 sm:px-5 py-4">
+        <div class="flex items-start gap-3 sm:gap-4">
+            <div class="shrink-0 w-10 h-10 rounded-full bg-amber-200 flex items-center justify-center mt-0.5">
+                <svg class="w-5 h-5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4M6 3h12v6a6 6 0 0 1-12 0zM8 21h8M12 17v4"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-amber-900">
+                    {% if recent_trophies|length == 1 %}
+                    New trophy earned!
+                    {% else %}
+                    {{ recent_trophies|length }} new trophies earned!
+                    {% endif %}
+                </p>
+                <p class="text-xs text-amber-800 mt-0.5">
+                    {% for t in recent_trophies %}<span class="inline-block bg-white/70 rounded-full px-2 py-0.5 mr-1 mb-1 text-amber-900 font-medium">{{ t.name }}</span>{% endfor %}
+                </p>
+            </div>
+            <a href="{% url 'accounts:profile' %}" class="shrink-0 text-xs font-medium text-amber-900 hover:text-amber-700 underline mt-1">View all</a>
+        </div>
+    </div>
+    {% endif %}
+
     {% if profile %}
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 mb-8">
+        <div class="bg-gradient-to-br from-brand-500 to-pink-500 rounded-xl p-4 border border-brand-600 text-white shadow-sm">
+            <p class="text-xs font-medium text-white/80 uppercase tracking-wider">Points</p>
+            <p class="text-2xl font-bold mt-1">{{ profile.total_points|stringformat:"d" }}</p>
+        </div>
         <div class="bg-white rounded-xl p-4 border border-warm-200">
             <p class="text-xs font-medium text-warm-400 uppercase tracking-wider">Distance</p>
             <p class="text-2xl font-bold mt-1">{% distance_value profile.total_distance_km %}<span class="text-sm font-normal text-warm-400 ml-1">{% distance_unit %}</span></p>
@@ -39,6 +73,20 @@
             <p class="text-2xl font-bold mt-1">{{ profile.total_activities }}</p>
         </div>
     </div>
+    {% endif %}
+
+    {% if personal_chart.has_data %}
+    <section class="mb-10">
+        <div class="bg-white rounded-xl border border-warm-200 p-4 sm:p-5">
+            <div class="flex items-baseline justify-between mb-3">
+                <h2 class="text-base font-semibold">Weekly Distance</h2>
+                <span class="text-xs text-warm-400 uppercase tracking-wider">Last 8 weeks &middot; {{ personal_chart.unit }}</span>
+            </div>
+            <div class="relative" style="height: 220px;">
+                <canvas id="chart-personal"></canvas>
+            </div>
+        </div>
+    </section>
     {% endif %}
 
     {% if active_challenges %}
@@ -176,4 +224,67 @@
     </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{% if personal_chart.has_data %}
+{{ personal_chart|json_script:"personal-chart-data" }}
+<script>
+(function() {
+    const payload = JSON.parse(document.getElementById('personal-chart-data').textContent);
+    const canvas = document.getElementById('chart-personal');
+    if (!canvas) return;
+    const baseFont = { family: 'Inter, system-ui, sans-serif', size: 11 };
+    const tickColor = '#78716c';
+    const gridColor = 'rgba(0, 0, 0, 0.04)';
+
+    const datasets = [{
+        label: 'You',
+        data: payload.my_data,
+        backgroundColor: '#9333ea',
+        borderRadius: 6,
+        borderSkipped: false,
+    }];
+    if (payload.family_avg) {
+        datasets.push({
+            label: 'Family average',
+            data: payload.family_avg,
+            type: 'line',
+            borderColor: '#ec4899',
+            backgroundColor: '#ec4899',
+            borderWidth: 2,
+            tension: 0.35,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            fill: false,
+        });
+    }
+
+    new Chart(canvas, {
+        type: 'bar',
+        data: { labels: payload.labels, datasets: datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { font: baseFont, color: tickColor, boxWidth: 10, boxHeight: 10, padding: 12, usePointStyle: true, pointStyle: 'circle' }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} ${payload.unit}`
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: baseFont, color: tickColor } },
+                y: { grid: { color: gridColor }, ticks: { font: baseFont, color: tickColor, callback: (v) => `${v} ${payload.unit}` }, beginAtZero: true }
+            }
+        }
+    });
+})();
+</script>
+{% endif %}
 {% endblock %}

@@ -1,12 +1,12 @@
-import secrets
 from django.db import models
 from django.conf import settings
+from django.utils.text import slugify
 
 
 class Family(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
-    invite_code = models.CharField(max_length=12, unique=True, editable=False)
+    invite_code = models.CharField(max_length=80, unique=True, editable=False)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
         null=True, related_name="created_families"
@@ -20,9 +20,21 @@ class Family(models.Model):
     def __str__(self):
         return self.name
 
+    def _generate_slug(self):
+        base = slugify(self.name)[:60] or "family"
+        if self.invite_code == base or (self.invite_code or "").startswith(base + "-"):
+            existing = type(self).objects.filter(invite_code=self.invite_code).exclude(pk=self.pk or 0)
+            if not existing.exists():
+                return self.invite_code
+        slug = base
+        counter = 2
+        while type(self).objects.filter(invite_code=slug).exclude(pk=self.pk or 0).exists():
+            slug = f"{base}-{counter}"
+            counter += 1
+        return slug
+
     def save(self, *args, **kwargs):
-        if not self.invite_code:
-            self.invite_code = secrets.token_urlsafe(8)[:12]
+        self.invite_code = self._generate_slug()
         super().save(*args, **kwargs)
 
     @property

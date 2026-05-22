@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Something broke - Workout Harder{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto text-center py-12 sm:py-20 fade-in">
+    <div class="relative inline-block mb-6">
+        <span class="text-[120px] sm:text-[160px] font-black leading-none tracking-tight bg-gradient-to-br from-red-500 via-orange-500 to-amber-500 bg-clip-text text-transparent select-none">500</span>
+    </div>
+
+    <h1 class="text-2xl sm:text-3xl font-bold mb-3">We pulled a muscle.</h1>
+    <p class="text-warm-500 leading-relaxed mb-8 max-w-md mx-auto">
+        Something went wrong on our end. The team's been notified. Give it a minute and try again.
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="/" class="px-5 py-2.5 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">Back to Dashboard</a>
+        <button onclick="location.reload()" class="px-5 py-2.5 text-sm font-medium text-warm-700 bg-warm-100 rounded-lg hover:bg-warm-200 transition-colors">Try Again</button>
+    </div>
+</div>
+{% endblock %}

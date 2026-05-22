@@ -11,9 +11,12 @@
             Create workout challenges, compete with your family, and track progress together.
             Connect with Strava to sync your activities automatically.
         </p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="{% url 'accounts:login' %}" class="px-8 py-3.5 text-base font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition-colors shadow-lg shadow-brand-200">
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+            <a href="{% url 'accounts:register' %}" class="px-8 py-3.5 text-base font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 transition-colors shadow-lg shadow-brand-200">
                 Get Started
+            </a>
+            <a href="{% url 'accounts:login' %}" class="px-8 py-3.5 text-base font-semibold text-brand-700 bg-brand-50 rounded-xl hover:bg-brand-100 transition-colors">
+                Sign In
             </a>
         </div>
     </div>

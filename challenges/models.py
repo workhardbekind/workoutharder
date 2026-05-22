@@ -11,6 +11,7 @@ METRIC_CHOICES = [
     ("elevation", "Total Elevation (m)"),
     ("activities", "Number of Activities"),
     ("calories", "Total Calories"),
+    ("points", "Total Points"),
 ]
 
 ACTIVITY_TYPE_CHOICES = [
@@ -91,6 +92,7 @@ class Challenge(models.Model):
             "elevation": "m",
             "activities": "",
             "calories": "cal",
+            "points": "pts",
         }
         return units.get(self.metric, "")
 
@@ -120,6 +122,8 @@ class Challenge(models.Model):
                 val = qs.count()
             elif self.metric == "calories":
                 val = qs.aggregate(v=Sum("calories"))["v"] or 0
+            elif self.metric == "points":
+                val = qs.aggregate(v=Sum("points"))["v"] or 0
             else:
                 val = 0
 
@@ -158,3 +162,17 @@ class ChallengeParticipant(models.Model):
         return ChallengeParticipant.objects.filter(
             challenge=self.challenge, current_value__gt=self.current_value
         ).count() + 1
+
+
+class ChallengeMessage(models.Model):
+    challenge = models.ForeignKey(Challenge, on_delete=models.CASCADE, related_name="messages")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="challenge_messages")
+    content = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [models.Index(fields=["challenge", "-created_at"])]
+
+    def __str__(self):
+        return f"{self.user} on {self.challenge}: {self.content[:50]}"

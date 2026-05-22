@@ -1,0 +1,21 @@
+{% load trophy_tags %}
+
+<div class="bg-white rounded-xl border border-warm-200 p-5 sm:p-6">
+    <div class="flex items-baseline justify-between mb-5">
+        <h2 class="text-lg font-semibold">Trophies</h2>
+        <span class="text-xs text-warm-500"><span class="font-semibold text-warm-700">{{ earned_count }}</span> of {{ total_count }} earned</span>
+    </div>
+
+    <div class="space-y-7">
+        {% for category, label, items in groups %}
+        <div>
+            <h3 class="text-xs font-semibold text-warm-400 uppercase tracking-wider mb-3">{{ label }}</h3>
+            <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-4">
+                {% for item in items %}
+                {% trophy_badge item.trophy earned=item.earned size="md" earned_at=item.earned_at %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>

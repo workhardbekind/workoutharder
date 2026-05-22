@@ -9,13 +9,64 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
 
+from .forms import PasswordLoginForm, RegisterForm
 from .models import UserProfile
+
+
+def _consume_pending_invite(request, user):
+    """If a family invite was deep-linked before login, auto-join after auth."""
+    pending_invite = request.session.pop("pending_family_invite", None)
+    if not pending_invite:
+        return None
+    from families.models import Family, FamilyMembership
+    try:
+        family = Family.objects.get(invite_code=pending_invite)
+        if not FamilyMembership.objects.filter(family=family, user=user).exists():
+            FamilyMembership.objects.create(family=family, user=user)
+            messages.success(request, f"You joined '{family.name}'!")
+        return redirect("families:detail", pk=family.pk)
+    except Family.DoesNotExist:
+        return None
 
 
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("/")
-    return render(request, "accounts/login.html")
+
+    form = PasswordLoginForm()
+    if request.method == "POST":
+        form = PasswordLoginForm(request.POST)
+        if form.is_valid():
+            user = form.cleaned_data["user"]
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            profile = getattr(user, "profile", None)
+            display = profile.name if profile else user.get_full_name() or user.username
+            messages.success(request, f"Welcome back, {display}!")
+            return _consume_pending_invite(request, user) or redirect("/")
+
+    return render(request, "accounts/login.html", {
+        "login_form": form,
+        "pocketid_enabled": bool(settings.POCKETID_CLIENT_ID),
+    })
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect("/")
+
+    form = RegisterForm()
+    if request.method == "POST":
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            messages.success(request, f"Welcome to Workout Harder, {user.first_name}!")
+            return _consume_pending_invite(request, user) or redirect("/")
+
+    return render(request, "accounts/register.html", {
+        "register_form": form,
+        "pocketid_enabled": bool(settings.POCKETID_CLIENT_ID),
+    })
 
 
 def pocketid_login(request):
@@ -117,27 +168,17 @@ def pocketid_callback(request):
         profile.avatar_url = profile.avatar_url or picture
         profile.save()
 
-    if user.email == "dave@stayflymedia.com" and not user.is_superuser:
+    admin_emails = [
+        e.strip().lower() for e in (settings.ADMIN_EMAILS or "").split(",") if e.strip()
+    ]
+    if user.email.lower() in admin_emails and not user.is_superuser:
         user.is_staff = True
         user.is_superuser = True
         user.save(update_fields=["is_staff", "is_superuser"])
 
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     messages.success(request, f"Welcome back, {profile.name}!")
-
-    pending_invite = request.session.pop("pending_family_invite", None)
-    if pending_invite:
-        from families.models import Family, FamilyMembership
-        try:
-            family = Family.objects.get(invite_code=pending_invite)
-            if not FamilyMembership.objects.filter(family=family, user=user).exists():
-                FamilyMembership.objects.create(family=family, user=user)
-                messages.success(request, f"You joined '{family.name}'!")
-            return redirect("families:detail", pk=family.pk)
-        except Family.DoesNotExist:
-            pass
-
-    return redirect("/")
+    return _consume_pending_invite(request, user) or redirect("/")
 
 
 def strava_connect(request):
@@ -234,6 +275,65 @@ def profile_edit(request):
         messages.success(request, "Profile updated.")
         return redirect("accounts:profile")
     return render(request, "accounts/profile_edit.html", {"profile": profile})
+
+
+@login_required
+def user_profile_view(request, username):
+    from django.shortcuts import get_object_or_404
+    from django.contrib.auth.models import User
+    target = get_object_or_404(User.objects.select_related("profile"), username=username)
+    if target.id == request.user.id:
+        return redirect("accounts:profile")
+
+    profile = target.profile
+
+    # Shared context — families and active challenges in common
+    from families.models import FamilyMembership
+    my_family_ids = set(FamilyMembership.objects.filter(user=request.user).values_list("family_id", flat=True))
+    shared_families = list(
+        FamilyMembership.objects.filter(user=target, family_id__in=my_family_ids)
+        .select_related("family")
+    )
+
+    from challenges.models import ChallengeParticipant
+    my_chal_ids = set(ChallengeParticipant.objects.filter(user=request.user).values_list("challenge_id", flat=True))
+    shared_challenges = list(
+        ChallengeParticipant.objects.filter(user=target, challenge_id__in=my_chal_ids)
+        .select_related("challenge")[:10]
+    )
+
+    from activities.models import Activity
+    recent_activities = Activity.objects.filter(user=target).order_by("-started_at")[:8]
+
+    return render(request, "accounts/user_profile.html", {
+        "target": target,
+        "profile": profile,
+        "shared_families": shared_families,
+        "shared_challenges": shared_challenges,
+        "recent_activities": recent_activities,
+    })
+
+
+@login_required
+def integrations(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    token = profile.ensure_api_token()
+    base_url = f"{request.scheme}://{request.get_host()}"
+    return render(request, "accounts/integrations.html", {
+        "profile": profile,
+        "api_token": token,
+        "api_base_url": base_url,
+    })
+
+
+@login_required
+def rotate_api_token(request):
+    if request.method != "POST":
+        return redirect("accounts:integrations")
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    profile.rotate_api_token()
+    messages.success(request, "API token regenerated. Update your devices with the new token.")
+    return redirect("accounts:integrations")
 
 
 def logout_view(request):

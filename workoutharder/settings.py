@@ -36,6 +36,8 @@ INSTALLED_APPS = [
     "families",
     "challenges",
     "activities",
+    "trophies",
+    "dm",
 ]
 
 MIDDLEWARE = [
@@ -127,6 +129,10 @@ STRAVA_REDIRECT_URI = f"https://{MAIN_HOST}/accounts/strava/callback/"
 POCKETID_PROVIDER_URL = os.getenv("POCKETID_PROVIDER_URL", "")
 POCKETID_CLIENT_ID = os.getenv("POCKETID_CLIENT_ID", "")
 POCKETID_CLIENT_SECRET = os.getenv("POCKETID_CLIENT_SECRET", "")
+
+# Comma-separated list of emails that get auto-promoted to staff/superuser on
+# first PocketID sign-in. Leave blank to disable auto-promotion.
+ADMIN_EMAILS = os.getenv("ADMIN_EMAILS", "")
 
 LOGGING = {
     "version": 1,

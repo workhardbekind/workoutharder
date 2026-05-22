@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Create Account - Workout Harder{% endblock %}
+
+{% block content %}
+<div class="max-w-sm mx-auto py-10 sm:py-12">
+    <div class="text-center mb-7">
+        <h1 class="text-2xl font-bold mb-2">Create your account</h1>
+        <p class="text-warm-500 text-sm">Join your family on Workout Harder.</p>
+    </div>
+
+    <div class="bg-white rounded-xl p-6 border border-warm-200">
+        <form method="post" class="space-y-3.5">
+            {% csrf_token %}
+            {% if register_form.non_field_errors %}
+            <div class="px-3 py-2 rounded-lg bg-red-50 border border-red-100 text-sm text-red-700">
+                {% for err in register_form.non_field_errors %}{{ err }}{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="id_first_name" class="block text-xs font-medium text-warm-600 mb-1">First name</label>
+                    <input id="id_first_name" type="text" name="first_name" autocomplete="given-name" required
+                           value="{{ register_form.first_name.value|default:'' }}"
+                           class="w-full px-3 py-2 rounded-lg border {% if register_form.first_name.errors %}border-red-300{% else %}border-warm-300{% endif %} text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                    {% for err in register_form.first_name.errors %}<p class="text-xs text-red-600 mt-1">{{ err }}</p>{% endfor %}
+                </div>
+                <div>
+                    <label for="id_last_name" class="block text-xs font-medium text-warm-600 mb-1">Last name <span class="text-warm-400 font-normal">(optional)</span></label>
+                    <input id="id_last_name" type="text" name="last_name" autocomplete="family-name"
+                           value="{{ register_form.last_name.value|default:'' }}"
+                           class="w-full px-3 py-2 rounded-lg border border-warm-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                </div>
+            </div>
+
+            <div>
+                <label for="id_email" class="block text-xs font-medium text-warm-600 mb-1">Email</label>
+                <input id="id_email" type="email" name="email" autocomplete="email" required
+                       value="{{ register_form.email.value|default:'' }}"
+                       class="w-full px-3 py-2 rounded-lg border {% if register_form.email.errors %}border-red-300{% else %}border-warm-300{% endif %} text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                       placeholder="you@example.com">
+                {% for err in register_form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ err }}</p>{% endfor %}
+            </div>
+
+            <div>
+                <label for="id_password1" class="block text-xs font-medium text-warm-600 mb-1">Password</label>
+                <input id="id_password1" type="password" name="password1" autocomplete="new-password" required minlength="8"
+                       class="w-full px-3 py-2 rounded-lg border {% if register_form.password1.errors %}border-red-300{% else %}border-warm-300{% endif %} text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                {% if register_form.password1.errors %}
+                    {% for err in register_form.password1.errors %}<p class="text-xs text-red-600 mt-1">{{ err }}</p>{% endfor %}
+                {% else %}
+                    <p class="text-xs text-warm-400 mt-1">At least 8 characters. Don't reuse a common password.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="id_password2" class="block text-xs font-medium text-warm-600 mb-1">Confirm password</label>
+                <input id="id_password2" type="password" name="password2" autocomplete="new-password" required minlength="8"
+                       class="w-full px-3 py-2 rounded-lg border {% if register_form.password2.errors %}border-red-300{% else %}border-warm-300{% endif %} text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                {% for err in register_form.password2.errors %}<p class="text-xs text-red-600 mt-1">{{ err }}</p>{% endfor %}
+            </div>
+
+            <button type="submit" class="w-full px-4 py-2.5 rounded-lg bg-brand-600 text-white text-sm font-medium hover:bg-brand-700 transition-colors mt-2">
+                Create account
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-warm-500 mt-4">
+            Already have an account?
+            <a href="{% url 'accounts:login' %}" class="font-medium text-brand-700 hover:text-brand-800">Sign in</a>
+        </p>
+
+        {% if pocketid_enabled %}
+        <div class="relative my-5">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-warm-200"></div></div>
+            <div class="relative flex justify-center"><span class="bg-white px-3 text-xs uppercase tracking-wider text-warm-400">or</span></div>
+        </div>
+        <a href="{% url 'accounts:pocketid_login' %}" class="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-warm-100 text-warm-800 text-sm font-medium hover:bg-warm-200 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+            </svg>
+            Sign up with PocketID
+        </a>
+        {% endif %}
+    </div>
+
+    <p class="text-center text-xs text-warm-400 mt-6">
+        By creating an account you agree to keep things kind.
+    </p>
+</div>
+{% endblock %}

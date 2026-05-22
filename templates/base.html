@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% load dm_tags %}
 <html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
@@ -57,6 +58,16 @@
                         <a href="{% url 'challenges:list' %}" class="px-3 py-2 rounded-lg text-sm font-medium text-warm-600 hover:text-warm-900 hover:bg-warm-100 transition-colors">Challenges</a>
                         <a href="{% url 'families:list' %}" class="px-3 py-2 rounded-lg text-sm font-medium text-warm-600 hover:text-warm-900 hover:bg-warm-100 transition-colors">Family</a>
                         <a href="{% url 'activities:list' %}" class="px-3 py-2 rounded-lg text-sm font-medium text-warm-600 hover:text-warm-900 hover:bg-warm-100 transition-colors">Activities</a>
+                        {% unread_dm_count request.user as dm_unread %}
+                        <a href="{% url 'dm:inbox' %}" class="relative px-3 py-2 rounded-lg text-sm font-medium text-warm-600 hover:text-warm-900 hover:bg-warm-100 transition-colors">
+                            Messages
+                            {% if dm_unread %}
+                            <span class="absolute -top-0.5 -right-0.5 flex items-center justify-center">
+                                <span class="absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-60 animate-ping"></span>
+                                <span class="relative inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold border-2 border-white shadow-sm">{{ dm_unread }}</span>
+                            </span>
+                            {% endif %}
+                        </a>
                     </div>
                     {% endif %}
                 </div>
@@ -85,6 +96,16 @@
             <a href="{% url 'challenges:list' %}" class="px-3 py-1.5 rounded-md text-sm font-medium text-warm-600 hover:bg-warm-100 whitespace-nowrap">Challenges</a>
             <a href="{% url 'families:list' %}" class="px-3 py-1.5 rounded-md text-sm font-medium text-warm-600 hover:bg-warm-100 whitespace-nowrap">Family</a>
             <a href="{% url 'activities:list' %}" class="px-3 py-1.5 rounded-md text-sm font-medium text-warm-600 hover:bg-warm-100 whitespace-nowrap">Activities</a>
+            {% unread_dm_count request.user as dm_unread_m %}
+            <a href="{% url 'dm:inbox' %}" class="relative px-3 py-1.5 rounded-md text-sm font-medium text-warm-600 hover:bg-warm-100 whitespace-nowrap">
+                Messages
+                {% if dm_unread_m %}
+                <span class="absolute -top-0.5 -right-0.5 flex items-center justify-center">
+                    <span class="absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-60 animate-ping"></span>
+                    <span class="relative inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold border-2 border-white shadow-sm">{{ dm_unread_m }}</span>
+                </span>
+                {% endif %}
+            </a>
         </div>
         {% endif %}
     </nav>
@@ -109,7 +130,7 @@
 
     <footer class="border-t border-warm-200 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <p class="text-center text-sm text-warm-400">Workout Harder, Be Kinder.</p>
+            <p class="text-center text-sm text-warm-400">Workout Harder. Be Kinder.</p>
         </div>
     </footer>
 
